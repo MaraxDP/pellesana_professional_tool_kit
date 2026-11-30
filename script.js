@@ -2364,7 +2364,9 @@ function initSearch() {
             resultsEl.innerHTML = `<p class="search-empty">Inizia a scrivere per cercare piani, attivi, prodotti, video e documenti.</p>`;
             return;
         }
-        currentResults = index.filter(entry => normalizeSearchText(entry.keywords).includes(q)).slice(0, 30);
+        currentResults = index
+            .filter(entry => normalizeSearchText(`${entry.label} ${entry.meta} ${entry.keywords}`).includes(q))
+            .slice(0, 30);
         resultsEl.innerHTML = currentResults.length
             ? currentResults.map(searchResultRowHtml).join("")
             : `<p class="search-empty">Nessun risultato per "${query}".</p>`;
