@@ -281,7 +281,8 @@ button, input, select, textarea, table {
     justify-content: space-between;
     min-height: var(--header-height);
     gap: 16px;
-    padding: 12px 0;
+    padding-top: 12px;
+    padding-bottom: 12px;
 }
 
 .brand {
@@ -2464,6 +2465,10 @@ button, input, select, textarea, table {
     color: var(--white);
 }
 
+.site-footer__social {
+    text-decoration: underline;
+}
+
 .site-footer__legal {
     display: flex;
     flex-direction: column;
@@ -2971,7 +2976,8 @@ button, input, select, textarea, table {
 
     .site-header__inner {
         min-height: var(--header-height);
-        padding: 8px 0;
+        padding-top: 8px;
+        padding-bottom: 8px;
     }
 
     .brand {
