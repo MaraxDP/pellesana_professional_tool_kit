@@ -2265,7 +2265,156 @@ function initMaterialiSection() {
 
 
 /* =========================================================================
-   11. INIT
+   11. RICERCA (solo mobile)
+   -------------------------------------------------------------------------
+   Indice costruito sui dati già presenti in pagina (piani, attivi, home
+   care, video training, documenti disponibili) più alcune voci fisse per
+   le sezioni che non hanno una singola scheda associata. L'apertura di un
+   risultato riusa le stesse funzioni (openModal/openTrainingVideo) già
+   collegate ai pulsanti "Apri scheda" del resto del sito.
+   ========================================================================= */
+
+function normalizeSearchText(str) {
+    return (str || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+function buildSearchIndex() {
+    const index = [];
+
+    treatmentPlans.forEach(plan => index.push({
+        label: plan.nome,
+        meta: "Piano di trattamento",
+        keywords: plan.nome,
+        action: () => openModal(planDetailHtml(plan))
+    }));
+
+    professionalProducts.forEach(product => index.push({
+        label: product.nome,
+        meta: "Attivo professionale",
+        keywords: `${product.nome} ${product.principiAttivi || ""} ${product.funzione || ""}`,
+        action: () => openModal(productDetailHtml(product))
+    }));
+
+    retailProducts.forEach(product => index.push({
+        label: product.nome,
+        meta: "Prodotto home care",
+        keywords: `${product.nome} ${product.principiAttivi || ""} ${product.funzione || ""}`,
+        action: () => openModal(retailDetailHtml(product))
+    }));
+
+    videoTrainingItems.forEach(item => index.push({
+        label: item.title,
+        meta: "Video training",
+        keywords: `${item.title} ${item.description || ""}`,
+        action: () => openTrainingVideo(item)
+    }));
+
+    DOCUMENTS.filter(doc => doc.fileUrl).forEach(doc => index.push({
+        label: doc.title,
+        meta: "Documento",
+        keywords: `${doc.title} ${doc.description || ""}`,
+        action: () => window.open(doc.fileUrl, "_blank", "noopener")
+    }));
+
+    const sections = [
+        { id: "metodo", label: "Il Protocollo", keywords: "il protocollo metodo fasi" },
+        { id: "piani", label: "Piani di trattamento", keywords: "piani di trattamento problematiche" },
+        { id: "schede-tecniche", label: "Attivi professionali", keywords: "attivi professionali inlab schede tecniche" },
+        { id: "home-care", label: "Home Care", keywords: "home care prodotti domiciliari rivendita" },
+        { id: "risultati", label: "Risultati", keywords: "risultati prima dopo casi" },
+        { id: "formazione", label: "Formazione e risorse", keywords: "formazione risorse video training corsi" },
+        { id: "materiali", label: "Libreria materiali", keywords: "libreria materiali documenti brochure listino" },
+        { id: "partner-inlab", label: "Partner InLab", keywords: "partner inlab italia" },
+        { id: "supporto", label: "Supporto", keywords: "supporto aiuto assistenza contatti" }
+    ];
+    sections.forEach(section => index.push({
+        label: section.label,
+        meta: "Sezione",
+        keywords: section.keywords,
+        action: () => qs(`#${section.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }));
+
+    return index;
+}
+
+function searchResultRowHtml(entry, i) {
+    return `
+        <button type="button" class="search-result" data-result-index="${i}">
+            <span class="search-result__label">${entry.label}</span>
+            <span class="search-result__meta">${entry.meta}</span>
+        </button>
+    `;
+}
+
+function initSearch() {
+    const toggle = qs("#searchToggle");
+    const dialog = qs("#searchDialog");
+    const closeBtn = qs("#searchClose");
+    const input = qs("#searchInput");
+    const resultsEl = qs("#searchResults");
+    if (!toggle || !dialog || !input || !resultsEl) return;
+
+    const index = buildSearchIndex();
+    let currentResults = [];
+
+    const renderResultsList = (query) => {
+        const q = normalizeSearchText(query).trim();
+        if (!q) {
+            currentResults = [];
+            resultsEl.innerHTML = `<p class="search-empty">Inizia a scrivere per cercare piani, attivi, prodotti, video e documenti.</p>`;
+            return;
+        }
+        currentResults = index.filter(entry => normalizeSearchText(entry.keywords).includes(q)).slice(0, 30);
+        resultsEl.innerHTML = currentResults.length
+            ? currentResults.map(searchResultRowHtml).join("")
+            : `<p class="search-empty">Nessun risultato per "${query}".</p>`;
+    };
+
+    toggle.addEventListener("click", () => {
+        const nav = qs("#siteNav");
+        const navToggle = qs("#navToggle");
+        if (nav?.classList.contains("is-open")) {
+            nav.classList.remove("is-open");
+            navToggle?.setAttribute("aria-expanded", "false");
+            document.documentElement.classList.remove("nav-open");
+        }
+        input.value = "";
+        renderResultsList("");
+        document.documentElement.classList.add("search-open");
+        if (typeof dialog.showModal === "function" && !dialog.open) {
+            dialog.showModal();
+        } else if (!dialog.open) {
+            dialog.setAttribute("open", "open");
+        }
+        setTimeout(() => input.focus(), 50);
+    });
+
+    closeBtn?.addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("click", (e) => {
+        const rect = dialog.getBoundingClientRect();
+        const inDialog = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (!inDialog) dialog.close();
+    });
+
+    dialog.addEventListener("close", () => {
+        document.documentElement.classList.remove("search-open");
+    });
+
+    input.addEventListener("input", () => renderResultsList(input.value));
+
+    resultsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-result-index]");
+        if (!btn) return;
+        const entry = currentResults[Number(btn.dataset.resultIndex)];
+        dialog.close();
+        if (entry) setTimeout(() => entry.action(), 80);
+    });
+}
+
+
+/* =========================================================================
+   12. INIT
    ========================================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -2276,6 +2425,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initImageFallbacks();
     initModal();
     initNav();
+    initSearch();
     initBackToTop();
     initProtocolDiscovery();
     renderMetodoTimeline();

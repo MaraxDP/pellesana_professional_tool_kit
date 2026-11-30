@@ -56,16 +56,31 @@
                 <span class="brand__fallback" hidden>Protocollo Pelle Sana</span>
             </a>
 
-            <button
-                id="navToggle"
-                class="nav-toggle"
-                type="button"
-                aria-expanded="false"
-                aria-controls="siteNav"
-                aria-label="Apri/chiudi il menu di navigazione"
-            >
-                <span></span><span></span><span></span>
-            </button>
+            <div class="header-mobile-actions">
+                <button
+                    id="searchToggle"
+                    class="search-toggle"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-controls="searchDialog"
+                    aria-label="Cerca nella piattaforma"
+                >
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                        <line x1="16.6" y1="16.6" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+                    </svg>
+                </button>
+                <button
+                    id="navToggle"
+                    class="nav-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="siteNav"
+                    aria-label="Apri/chiudi il menu di navigazione"
+                >
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
 
             <nav id="siteNav" class="site-nav" aria-label="Navigazione principale">
                 <a href="#hero">Home</a>
@@ -461,6 +476,28 @@
             <button id="modalClose" type="button" class="modal__close" aria-label="Chiudi la scheda">×</button>
             <div id="modalBody" class="modal__body">
                 <!-- Popolato dinamicamente da script.js -->
+            </div>
+        </div>
+    </dialog>
+
+    <!-- =====================================================================
+         RICERCA (solo mobile)
+         ===================================================================== -->
+    <dialog id="searchDialog" class="search-dialog" aria-label="Cerca nella piattaforma">
+        <div class="search-dialog__inner">
+            <div class="search-dialog__field">
+                <input
+                    id="searchInput"
+                    type="search"
+                    class="search-dialog__input"
+                    placeholder="Cerca piani, attivi, prodotti, video, documenti…"
+                    aria-label="Cerca nella piattaforma"
+                    autocomplete="off"
+                >
+                <button id="searchClose" type="button" class="search-dialog__close" aria-label="Chiudi la ricerca">×</button>
+            </div>
+            <div id="searchResults" class="search-results">
+                <p class="search-empty">Inizia a scrivere per cercare piani, attivi, prodotti, video e documenti.</p>
             </div>
         </div>
     </dialog>
